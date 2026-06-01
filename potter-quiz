@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Викторина | Гарри Поттер</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background: #fef3d6;
+            background-image: radial-gradient(circle at 25% 40%, rgba(210, 180, 140, 0.15) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 48px 32px 56px 32px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 4px rgba(255, 245, 200, 0.8);
+            padding: 1.8rem 2rem 2.5rem;
+            border: 1px solid #dbb87c;
+        }
+        .title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3a2c1f, #7c5f35, #c9a87b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .sub {
+            text-align: center;
+            color: #6a4e2a;
+            font-style: italic;
+            margin-bottom: 2rem;
+            background: #e9dbbc80;
+            display: inline-block;
+            width: auto;
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .difficulty-panel {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .difficulty-btn {
+            background: #2d2418;
+            border: none;
+            padding: 0.6rem 1.6rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: inherit;
+            border-radius: 200px;
+            color: #f7e8c8;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #0f0b06;
+        }
+        .difficulty-btn.active {
+            background: #b8860b;
+            color: #1e160c;
+            box-shadow: 0 0 8px gold;
+        }
+        .quiz-card {
+            background: #fffbf0;
+            border-radius: 32px;
+            padding: 1.5rem;
+            box-shadow: inset 0 0 0 1px #fff6e6, 0 12px 22px rgba(0,0,0,0.1);
+            margin-bottom: 1.2rem;
+        }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            background: #ede1c2;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            font-weight: bold;
+        }
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 1rem 0;
+            color: #2a241a;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin: 1.8rem 0;
+        }
+        .option {
+            background: #f7efdb;
+            border-radius: 60px;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid #e1caa4;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .option:hover { background: #eedfa8; }
+        input[type="radio"] { accent-color: #b87c2e; width: 1.2rem; height: 1.2rem; cursor: pointer; }
+        .option label { flex: 1; cursor: pointer; font-size: 1rem; color: #2c2418; }
+        .next-btn {
+            background: #7a5c3a;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 0.8rem;
+            border-radius: 40px;
+            color: #ffefcf;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #4f351b;
+        }
+        .next-btn:active { transform: translateY(2px); }
+        .result-area {
+            margin-top: 1.5rem;
+            background: #e8dbc0;
+            border-radius: 28px;
+            padding: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+            border-left: 8px solid #d4a373;
+        }
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #b4925a;
+        }
+        @media (max-width: 550px) {
+            .quiz-container { padding: 1.2rem; }
+            .question-text { font-size: 1.2rem; }
+        }
+        .score-board {
+            background: #2d2418;
+            padding: 0.2rem 0.9rem;
+            border-radius: 60px;
+            color: #ffeaac;
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="title">🧙‍♂️ ВОЛШЕБНАЯ ВИКТОРИНА 🧹</div>
+    <div class="sub">«Мир Гарри Поттера» (16+)</div>
+
+    <div class="difficulty-panel">
+        <button data-level="easy" class="difficulty-btn easy active">🪄 Лёгкий</button>
+        <button data-level="medium" class="difficulty-btn medium">📜 Средний</button>
+        <button data-level="hard" class="difficulty-btn hard">⚡ Сложный</button>
+    </div>
+
+    <div class="quiz-card">
+        <div class="progress-info">
+            <span>🔮 Вопрос <span id="currentQNumber">1</span> / <span id="totalQ">5</span></span>
+            <span class="score-board">✨ Очки: <span id="scoreValue">0</span></span>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsContainer"></div>
+        <button class="next-btn" id="nextBtn">➡ Следующее заклинание</button>
+    </div>
+    <div id="resultBlock" class="result-area" style="display: none;"></div>
+    <footer>📚 По мотивам книг Дж.К. Роулинг</footer>
+</div>
+
+<script>
+    // ---------- Вопросы ----------
+    const easyQuestions = [
+        { text: "Какое заклинание поднимает предметы в воздух?", options: ["Вингардиум Левиоса", "Алохомора", "Люмос", "Акцио"], correct: "Вингардиум Левиоса" },
+        { text: "Как зовут сову Гарри Поттера?", options: ["Хедвиг", "Букля", "Клювокрыл", "Почтальон"], correct: "Хедвиг" },
+        { text: "Какой факультет Хогвартса ценит храбрость и отвагу?", options: ["Гриффиндор", "Слизерин", "Когтевран", "Пуффендуй"], correct: "Гриффиндор" },
+        { text: "Кто убил домового эльфа Добби?", options: ["Беллатриса Лестрейндж", "Люциус Малфой", "Волан-де-Морт", "Питер Петтигрю"], correct: "Беллатриса Лестрейндж" },
+        { text: "Как зовут младшую сестру Рона Уизли?", options: ["Джинни", "Фредди", "Молли", "Габриэль"], correct: "Джинни" }
+    ];
+    const mediumQuestions = [
+        { text: "Кто был лесничим Хогвартса до Рубеуса Хагрида?", options: ["Огг", "Аргус Фильч", "Альбус Дамблдор", "Гораций Слагхорн"], correct: "Огг" },
+        { text: "Как называется книга Златопуста Локхарта, в которой он описывает свои (выдуманные) подвиги?", options: ["Волшебный я", "Я — знаменитость", "Магия против тьмы", "Волшебные каникулы"], correct: "Волшебный я" },
+        { text: "Какой ингредиент обязателен для Оборотного зелья?", options: ["Волос человека", "Лунный камень", "Кровь единорога", "Слеза феникса"], correct: "Волос человека" },
+        { text: "Кто из Мародёров имел анимагическую форму оленя?", options: ["Джеймс Поттер", "Сириус Блэк", "Питер Петтигрю", "Римус Люпин"], correct: "Джеймс Поттер" },
+        { text: "Какой крестраж уничтожил Рон Уизли?", options: ["Медальон Слизерина", "Дневник Тома Реддла", "Чаша Пуффендуй", "Диадема Когтеврана"], correct: "Медальон Слизерина" }
+    ];
+    const hardQuestions = [
+        { text: "Полное имя Северуса Снейпа (включая второе имя)?", options: ["Северус Тобиас Снейп", "Северус Принц Снейп", "Северус Реддл Снейп", "Северус Эванс Снейп"], correct: "Северус Тобиас Снейп" },
+        { text: "Какую форму принимал Патронус Лили Поттер (урождённой Эванс)?", options: ["Лань", "Олень", "Заяц", "Волк"], correct: "Лань" },
+        { text: "Как звали мать Тома Реддла (Волан-де-Морта)?", options: ["Меропа Мракс", "Марволо Мракс", "Морфин Мракс", "Минерва Макгонагалл"], correct: "Меропа Мракс" },
+        { text: "Что выгравировано на Зеркале Еиналеж?", options: ["Erised stra ehru oyt ube cafru oyt on wohsi", "Erised stra ehru oyt ube cafru oyt on woh", "Show me the deepest desire", "Mirror of Erised"], correct: "Erised stra ehru oyt ube cafru oyt on wohsi" },
+        { text: "Кто является призраком факультета Слизерин в Хогвартсе?", options: ["Кровавый Барон", "Толстый Монах", "Серый Лорд", "Плакса Миртл"], correct: "Кровавый Барон" }
+    ];
+
+    const questionsDB = { easy: easyQuestions, medium: mediumQuestions, hard: hardQuestions };
+    let currentLevel = "easy", currentQuestions = [...easyQuestions], currentIndex = 0, userScore = 0, selectedOptionValue = null, totalQuestions = currentQuestions.length;
+
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const nextBtn = document.getElementById("nextBtn");
+    const currentQNumberSpan = document.getElementById("currentQNumber");
+    const totalQSpan = document.getElementById("totalQ");
+    const scoreSpan = document.getElementById("scoreValue");
+    const resultBlock = document.getElementById("resultBlock");
+
+    function updateScoreUI() { scoreSpan.textContent = userScore; }
+    function renderQuestion() {
+        const q = currentQuestions[currentIndex];
+        questionTextEl.textContent = q.text;
+        let html = "";
+        q.options.forEach((opt, idx) => {
+            const id = `opt_${currentIndex}_${idx}`;
+            html += `<div class="option" data-value="${opt.replace(/"/g, '&quot;')}"><input type="radio" name="quizOption" id="${id}" value="${opt.replace(/"/g, '&quot;')}"><label for="${id}">${opt}</label></div>`;
+        });
+        optionsContainer.innerHTML = html;
+        selectedOptionValue = null;
+        document.querySelectorAll('input[name="quizOption"]').forEach(radio => {
+            radio.addEventListener('change', (e) => { if(e.target.checked) selectedOptionValue = e.target.value; });
+        });
+        document.querySelectorAll('.option').forEach(div => {
+            div.addEventListener('click', (e) => {
+                const radio = div.querySelector('input');
+                if(radio && e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL') { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
+            });
+        });
+        currentQNumberSpan.textContent = currentIndex+1;
+        totalQSpan.textContent = totalQuestions;
+        if(resultBlock.style.display !== 'none') resultBlock.style.display = 'none';
+        nextBtn.textContent = (currentIndex === totalQuestions-1) ? "🏆 Завершить" : "➡ Следующее";
+        nextBtn.disabled = false;
+    }
+    function finishQuiz() {
+        const percent = (userScore / totalQuestions) * 100;
+        let message = "";
+        if(percent === 100) message = "🌟 Абсолютный магистр! 🌟";
+        else if(percent >= 80) message = "🧙‍♂️ Орден Феникса одобряет!";
+        else if(percent >= 60) message = "📖 Хорошо, но стоит перечитать книги.";
+        else message = "🪄 Даже Локхарт знает больше! Вернитесь к первоисточникам.";
+        const levelName = {easy:"Лёгкий", medium:"Средний", hard:"Сложный"}[currentLevel];
+        resultBlock.style.display = "block";
+        resultBlock.innerHTML = `⚡ ВИКТОРИНА ЗАВЕРШЕНА ⚡<br>Уровень: ${levelName}<br>Ответов: ${userScore} из ${totalQuestions} (${percent}%)<br><strong>${message}</strong><br><hr>🔄 Выберите другой уровень в меню выше`;
+        nextBtn.disabled = true;
+    }
+    function handleNext() {
+        if(resultBlock.style.display === 'block') return;
+        if(selectedOptionValue === null) { alert("🔮 Выберите вариант ответа!"); return; }
+        if(selectedOptionValue === currentQuestions[currentIndex].correct) { userScore++; updateScoreUI(); }
+        if(currentIndex + 1 < totalQuestions) { currentIndex++; renderQuestion(); }
+        else finishQuiz();
+    }
+    function resetAndStart(level) {
+        currentLevel = level;
+        currentQuestions = [...questionsDB[level]];
+        totalQuestions = currentQuestions.length;
+        currentIndex = 0;
+        userScore = 0;
+        selectedOptionValue = null;
+        updateScoreUI();
+        resultBlock.style.display = "none";
+        renderQuestion();
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            if(btn.dataset.level === level) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+    document.querySelectorAll('.difficulty-btn').forEach(btn => {
+        btn.addEventListener('click', () => resetAndStart(btn.dataset.level));
+    });
+    nextBtn.addEventListener('click', handleNext);
+    resetAndStart('easy');
+</script>
+</body>
+</html>
